@@ -5,6 +5,7 @@ import json
 from statistics import median, pstdev
 
 from quality import diagnostics
+
 from replay import load_frames
 from telemetry import CHANNELS
 

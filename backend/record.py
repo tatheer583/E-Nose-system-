@@ -2,8 +2,8 @@
 
 import argparse
 import csv
-from datetime import UTC, datetime
 import sys
+from datetime import UTC, datetime
 
 import serial
 

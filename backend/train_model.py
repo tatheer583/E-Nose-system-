@@ -45,7 +45,10 @@ def evaluate(rows, path=None, holdout=None):
         if min(counts.values()) < 2:
             raise ValueError("Evaluation needs at least two samples per label")
         train, test = train_test_split(
-            rows, test_size=max(len(counts), round(len(rows) * 0.2)), stratify=labels, random_state=42
+            rows,
+            test_size=max(len(counts), round(len(rows) * 0.2)),
+            stratify=labels,
+            random_state=42,
         )
     classifier = fit(train)
     expected = [label for _, label in test]

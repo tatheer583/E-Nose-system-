@@ -6,7 +6,9 @@ from models import SensorLog, db
 def test_time_filter(client, app, frame):
     with app.app_context():
         for hour in range(3):
-            db.session.add(SensorLog(**frame, timestamp=datetime(2026, 1, 1, hour), prediction="Clean Air"))
+            db.session.add(
+                SensorLog(**frame, timestamp=datetime(2026, 1, 1, hour), prediction="Clean Air")
+            )
         db.session.commit()
     query = {"since": "2026-01-01T06:00:00+05:00", "until": "2026-01-01T02:00:00Z"}
     data = client.get("/history", query_string=query).json

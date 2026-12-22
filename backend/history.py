@@ -6,8 +6,9 @@ from datetime import UTC, datetime
 from io import StringIO
 from statistics import fmean, pstdev
 
-from models import SampleDetail, SensorLog
 from quality import diagnostics
+
+from models import SampleDetail, SensorLog
 from telemetry import CHANNELS
 
 SOURCES = ("api", "serial", "simulator", "replay")
