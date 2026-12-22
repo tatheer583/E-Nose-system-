@@ -17,7 +17,12 @@ def offline(browser):
     page.on("pageerror", lambda exc: errors.append(str(exc)))
     page.goto((ROOT / "frontend/dashboard.html").as_uri())
     expect(page.locator("#status")).to_have_text("Demo")
-    page.locator("#pause").click()
+    if os.getenv("ENOSE_PREVIEW"):
+        page.screenshot(path=str(ROOT / "docs" / "dashboard.png"))
+    page.locator("#seek").fill("80")
+    expect(page.locator("#status")).to_have_text("Paused")
+    expect(page.locator("#position")).to_have_text("80 / 120")
+    page.locator("#seek").fill("100")
     expect(page.locator("#cards article")).to_have_count(5)
     expect(page.locator("#chart polyline")).to_have_count(5)
     page.locator("#legend button").first.click()
