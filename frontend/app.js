@@ -30,6 +30,21 @@ function svg(parent, tag, attrs, text) {
   return node;
 }
 
+const hidden = new Set();
+for (const [key, name, color] of channels) {
+  const button = document.createElement("button");
+  button.textContent = name;
+  button.style.setProperty("--color", color);
+  button.setAttribute("aria-pressed", "true");
+  button.onclick = () => {
+    if (hidden.has(key)) hidden.delete(key);
+    else if (hidden.size < channels.length - 1) hidden.add(key);
+    button.setAttribute("aria-pressed", !hidden.has(key));
+    drawChart();
+  };
+  $("#legend").append(button);
+}
+
 function drawChart() {
   const host = $("#chart");
   host.replaceChildren();
@@ -54,6 +69,7 @@ function drawChart() {
     svg(chart, "text", {x: x(j), y: 223, "text-anchor": "middle"}, time(rows[j]));
   }
   for (const [key, name, color] of channels) {
+    if (hidden.has(key)) continue;
     const points = rows.map((row, i) => x(i) + "," + y(row[key])).join(" ");
     svg(chart, "polyline", {points, fill: "none", stroke: color, "stroke-width": 2.2,
       "stroke-linejoin": "round", "aria-label": name});
