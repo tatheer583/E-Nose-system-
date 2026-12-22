@@ -17,7 +17,7 @@ from telemetry import readings
 
 
 def create_app(overrides=None):
-    app = Flask(__name__, static_folder=str(Path(__file__).resolve().parents[1] / "frontend"), static_url_path="/assets")
+    app = Flask(__name__, static_folder=str(Path(__file__).resolve().parents[1] / "frontend"), static_url_path="")
     app.config.from_mapping(settings())
     app.config.update(overrides or {})
     db.init_app(app)

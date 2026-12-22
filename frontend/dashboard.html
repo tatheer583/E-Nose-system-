@@ -1,106 +1,77 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>E-Nose AI Dashboard | Monitoring System</title>
-    <link rel="stylesheet" href="style.css">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>E-Nose · Sensor lab</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="demo.js"></script>
+  <script defer src="app.js"></script>
 </head>
 <body>
-    <canvas id="bg-canvas"></canvas>
-
-    <div class="container">
-        <header style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
-            <h1>Smart E-Nose</h1>
-            <div id="user-info" style="text-align: right;">
-                <p id="username-display">System Operator</p>
-            </div>
-        </header>
-
-        <div class="glass-panel" style="text-align: center; margin-bottom: 2rem;">
-            <h3>System Status</h3>
-            <div id="prediction-status" class="prediction-badge">Detecting...</div>
-            <p id="timestamp">--:--:--</p>
-        </div>
-
-        <div class="dashboard-grid">
-            <div class="glass-panel sensor-card">
-                <h3>MQ-2</h3>
-                <p>Smoke/Gas</p>
-                <div id="mq2-val" class="sensor-value">0</div>
-                <p>PPM</p>
-            </div>
-            <div class="glass-panel sensor-card">
-                <h3>MQ-3</h3>
-                <p>Alcohol</p>
-                <div id="mq3-val" class="sensor-value">0</div>
-                <p>PPM</p>
-            </div>
-            <div class="glass-panel sensor-card">
-                <h3>MQ-5</h3>
-                <p>LPG/Gas</p>
-                <div id="mq5-val" class="sensor-value">0</div>
-                <p>PPM</p>
-            </div>
-            <div class="glass-panel sensor-card">
-                <h3>MQ-7</h3>
-                <p>Carbon Monoxide</p>
-                <div id="mq7-val" class="sensor-value">0</div>
-                <p>PPM</p>
-            </div>
-            <div class="glass-panel sensor-card">
-                <h3>MQ-135</h3>
-                <p>Air Quality</p>
-                <div id="mq135-val" class="sensor-value">0</div>
-                <p>PPM</p>
-            </div>
-
-            <div class="glass-panel chart-container">
-                <h3>Sensor Trends</h3>
-                <canvas id="trendsChart"></canvas>
-            </div>
-
-            <div class="glass-panel insights-panel" style="grid-column: span 1;">
-                <h3>AI Insights</h3>
-                <div id="analytics-content">
-                    <p style="font-size: 0.9rem; opacity: 0.7; margin-bottom: 1rem;">Predictive analysis based on current sensor signatures.</p>
-                    <div class="stat-row" style="display: flex; justify-content: space-between; margin: 10px 0;">
-                        <span>Risk Level:</span>
-                        <span id="risk-val" style="color: var(--success); font-weight: bold;">LOW</span>
-                    </div>
-                    <div class="stat-row" style="display: flex; justify-content: space-between; margin: 10px 0;">
-                        <span>Primary Gas:</span>
-                        <span id="primary-gas">Baseline</span>
-                    </div>
-                    <div class="stat-row" style="display: flex; justify-content: space-between; margin: 10px 0;">
-                        <span>Stability:</span>
-                        <span id="stability-val">98%</span>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="glass-panel" style="margin-top: 2rem;">
-            <h3>Historical Data Logs</h3>
-            <div id="history-table" style="overflow-x: auto; margin-top: 1rem;">
-                <table style="width: 100%; border-collapse: collapse;">
-                    <thead>
-                        <tr style="border-bottom: 1px solid rgba(255,255,255,0.1);">
-                            <th style="padding: 10px; text-align: left;">Timestamp</th>
-                            <th style="padding: 10px; text-align: left;">MQ-2</th>
-                            <th style="padding: 10px; text-align: left;">MQ-135</th>
-                            <th style="padding: 10px; text-align: left;">AI Prediction</th>
-                        </tr>
-                    </thead>
-                    <tbody id="history-body">
-                        <!-- History rows will be injected here -->
-                    </tbody>
-                </table>
-            </div>
-        </div>
+  <header><div class="wrap bar">
+    <div class="brand">
+      <svg width="35" height="35" viewBox="0 0 36 36" aria-hidden="true">
+        <rect width="36" height="36" rx="10" fill="#105848"/>
+        <path d="M7 18h4l3-8 5 16 4-13 2 5h4" fill="none" stroke="#bdffaf" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+      </svg>
+      E-Nose <span>Sensor lab</span>
     </div>
-
-    <script src="app.js"></script>
+    <div class="actions">
+      <span id="status" role="status">Starting</span>
+      <button id="export" disabled>
+        <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M10 2v11m-4-4 4 4 4-4M3 13v4h14v-4"/></svg>
+        Export CSV
+      </button>
+    </div>
+  </div></header>
+  <main class="wrap">
+    <div class="bar heading">
+      <div><h1>Sensor overview</h1><p id="context"></p></div>
+      <div class="actions">
+        <select id="source" aria-label="Data source">
+          <option value="demo">Demo recording</option>
+          <option value="">All live inputs</option>
+          <option value="serial">Serial bridge</option>
+          <option value="simulator">Simulator</option>
+          <option value="api">API only</option>
+          <option value="replay">CSV replay</option>
+        </select>
+        <button id="pause">Pause</button>
+      </div>
+    </div>
+    <p id="message" role="alert" hidden></p>
+    <section class="overview">
+      <article id="signature">
+        <h2>Model prediction</h2>
+        <strong id="label">Waiting</strong>
+        <p id="score"></p>
+        <div id="fingerprint"></div>
+        <div class="bar"><span id="model"></span><span id="clock"></span></div>
+      </article>
+      <article class="plot">
+        <div class="bar"><h2>Sensor trends</h2>
+          <select id="window" aria-label="Trend window">
+            <option value="30">30 samples</option>
+            <option value="60">60 samples</option>
+            <option value="120" selected>120 samples</option>
+          </select>
+        </div>
+        <div id="legend"></div>
+        <div id="chart"></div>
+      </article>
+    </section>
+    <div class="bar section"><h2>Channel readings</h2><button id="baseline" disabled>Set baseline</button></div>
+    <section id="cards" aria-label="Raw sensor readings"></section>
+    <article id="log">
+      <div class="bar"><h2>Sample log</h2><span id="count"></span></div>
+      <div class="scroll"><table>
+        <thead><tr><th>Time (UTC)</th><th>Source</th><th>MQ-2</th><th>MQ-3</th><th>MQ-5</th><th>MQ-7</th><th>MQ-135</th><th>Prediction</th></tr></thead>
+        <tbody></tbody>
+      </table></div>
+    </article>
+    <footer>Experimental classifier · Raw ADC counts (0–1023) · No gas concentration or safety assessment</footer>
+  </main>
 </body>
 </html>

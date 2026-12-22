@@ -1,174 +1,41 @@
-:root {
-    --bg-color: #050507;
-    --card-bg: rgba(20, 20, 25, 0.7);
-    --accent-blue: #00f2ff;
-    --accent-purple: #bd00ff;
-    --text-color: #e0e0e0;
-    --danger: #ff4d4d;
-    --success: #00ff88;
-}
-
-/* Custom Scrollbar */
-::-webkit-scrollbar {
-    width: 8px;
-}
-::-webkit-scrollbar-track {
-    background: var(--bg-color);
-}
-::-webkit-scrollbar-thumb {
-    background: linear-gradient(var(--accent-blue), var(--accent-purple));
-    border-radius: 10px;
-}
-
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-    font-family: 'Inter', 'Roboto', sans-serif;
-}
-
-body {
-    background-color: var(--bg-color);
-    color: var(--text-color);
-    overflow-x: hidden;
-    min-height: 100vh;
-}
-
-#bg-canvas {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    z-index: -1;
-}
-
-.glass-panel {
-    background: var(--card-bg);
-    backdrop-filter: blur(10px);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 20px;
-    padding: 2rem;
-    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.8);
-    transition: transform 0.3s ease, border-color 0.3s ease;
-}
-
-.glass-panel:hover {
-    transform: translateY(-5px);
-    border-color: rgba(0, 242, 255, 0.3);
-}
-
-.container {
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: 2rem;
-}
-
-h1, h2, h3 {
-    text-transform: uppercase;
-    letter-spacing: 2px;
-    background: linear-gradient(90deg, var(--accent-blue), var(--accent-purple));
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-}
-
-/* Dashboard Layout */
-.dashboard-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-    gap: 1.5rem;
-    margin-top: 2rem;
-}
-
-.sensor-card {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-}
-
-.sensor-value {
-    font-size: 2.5rem;
-    font-weight: 800;
-    margin: 0.5rem 0;
-    color: var(--accent-blue);
-    text-shadow: 0 0 10px var(--accent-blue);
-}
-
-.prediction-badge {
-    padding: 0.5rem 1rem;
-    border-radius: 50px;
-    font-weight: bold;
-    font-size: 1.2rem;
-    margin-bottom: 1rem;
-    border: 1px solid var(--accent-blue);
-    color: var(--accent-blue);
-    box-shadow: 0 0 15px rgba(0, 242, 255, 0.3);
-}
-
-.prediction-badge.alert {
-    border-color: var(--danger);
-    color: var(--danger);
-    box-shadow: 0 0 15px rgba(255, 77, 77, 0.3);
-}
-
-/* Auth Pages */
-.auth-container {
-    height: 100vh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.auth-box {
-    width: 100%;
-    max-width: 400px;
-}
-
-input {
-    width: 100%;
-    padding: 0.8rem;
-    margin: 0.8rem 0;
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    border-radius: 10px;
-    color: white;
-    outline: none;
-    transition: 0.3s;
-}
-
-input:focus {
-    border-color: var(--accent-blue);
-    box-shadow: 0 0 10px rgba(0, 242, 255, 0.2);
-}
-
-button {
-    width: 100%;
-    padding: 1rem;
-    margin-top: 1rem;
-    background: linear-gradient(90deg, var(--accent-blue), var(--accent-purple));
-    border: none;
-    border-radius: 10px;
-    color: white;
-    font-weight: bold;
-    cursor: pointer;
-    transition: 0.3s;
-    text-transform: uppercase;
-}
-
-button:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 5px 15px rgba(189, 0, 255, 0.4);
-}
-
-.chart-container {
-    grid-column: span 2;
-    height: 300px;
-}
-
-@media (max-width: 768px) {
-    .chart-container {
-        grid-column: span 1;
-    }
-}
+* { box-sizing: border-box }
+:root { --ink: #152f30; --muted: #566d70; --line: #dce5e3; --green: #105848 }
+body { margin: 0; color: var(--ink); background: #f3f6f5; font: 14px/1.5 "Segoe UI", system-ui, sans-serif }
+.wrap { width: min(1160px, 92%); margin: auto }
+.bar, .actions, .brand, button { display: flex; align-items: center; gap: 12px }
+.bar { justify-content: space-between }
+header { background: white; border-bottom: 1px solid var(--line) }
+header .bar { height: 74px }
+.brand { font-weight: 700; font-size: 22px; letter-spacing: -1px }
+.brand span { font-weight: 500; font-size: 14px; color: var(--muted); padding-left: 14px; border-left: 1px solid var(--line); letter-spacing: normal }
+button, select { font: 600 13px "Segoe UI", sans-serif; padding: 0 14px; height: 38px; border: 1px solid #ccd9d6; border-radius: 9px; cursor: pointer; background: white; color: var(--ink) }
+button { justify-content: center; gap: 8px }
+button:hover, select:hover { border-color: var(--green) }
+button:disabled { cursor: default; opacity: .55 }
+#export { background: var(--green); color: white; border-color: transparent }
+#status { font-size: 13px; font-weight: 600; color: var(--green); margin-right: 10px }
+#status::before, h3::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 8px; background: var(--color,#27a878) }
+#status.warning { color: #a2471b; --color: #db642a }
+h1, h2, h3, p { margin: 0 }
+h1 { font-size: clamp(26px, 3vw, 34px); letter-spacing: -1.4px; line-height: 1.2 }
+h2 { font-size: 18px; letter-spacing: -.4px; font-weight: 650 }
+h3 { font-size: 14px; font-weight: 600 }
+.heading { margin: 33px 0 25px }
+#context, #count, footer { color: var(--muted); font-size: 13px }
+#context { margin-top: 6px }
+#message { background: #fff1da; padding: 14px; border-radius: 10px; margin-bottom: 16px }
+.overview { display: grid; grid-template-columns: 30% 1fr; gap: 18px }
+article { background: white; border-radius: 16px; border: 1px solid var(--line); padding: 23px; min-width: 0 }
+#signature { background: #103c36; color: white; border: 0; display: flex; flex-direction: column; min-height: 335px }
+#signature h2 { font-size: 13px; color: #bcdbd0; letter-spacing: .3px; font-weight: 500 }
+#signature strong { font-size: 28px; letter-spacing: -1px; margin: 4px 0 0 }
+#signature p { color: #b3f4c2; font-size: 13px }
+#fingerprint { flex: 1 }
+#signature .bar { font-size: 12px; color: #d5eee7; text-transform: capitalize }
+#window { height: 32px }
+.section { margin: 24px 0 12px }
+#cards { display: grid; grid-template-columns: repeat(5,1fr); gap: 14px }
+#cards article { padding: 18px 20px }
+#cards strong { font-size: 29px; letter-spacing: -1px; display: block; font-variant-numeric: tabular-nums }
+#log { margin-top: 24px }
+footer { text-align: center; margin: 24px 0 }
