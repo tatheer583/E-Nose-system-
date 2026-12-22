@@ -1,0 +1,11 @@
+mq2,mq3,mq5,mq7,mq135,label,session
+21,12,25,8,74,Clean Air,baseline-a
+32,10,12,6,48,Clean Air,baseline-a
+17,19,18,10,51,Clean Air,baseline-a
+320,12,520,62,267,Gas Leak,gas-a
+420,18,645,55,190,Gas Leak,gas-a
+500,26,450,85,208,Gas Leak,gas-a
+36,18,17,12,54,Clean Air,baseline-b
+18,15,14,14,44,Clean Air,baseline-b
+372,28,672,65,224,Gas Leak,gas-b
+242,22,609,48,284,Gas Leak,gas-b
