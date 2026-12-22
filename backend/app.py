@@ -9,7 +9,7 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from alerts import AlertManager
 from config import settings
-from history import SOURCES, export_csv, window
+from history import SOURCES, export_csv, summarize, window
 from ml_core import MLCore
 from models import SampleDetail, SensorLog, db
 from telemetry import readings
@@ -88,6 +88,13 @@ def create_app(overrides=None):
             return jsonify(error=str(exc)), 400
         return Response(export_csv(rows), mimetype="text/csv",
                         headers={"Content-Disposition": "attachment; filename=enose.csv"})
+
+    @app.get("/summary")
+    def summary():
+        try:
+            return jsonify(summarize(window(request.args)))
+        except ValueError as exc:
+            return jsonify(error=str(exc)), 400
 
     return app
 

@@ -1,6 +1,8 @@
 """Shared window selection for the dashboard and exports."""
 
+from collections import Counter
 import csv
+from statistics import fmean, pstdev
 from io import StringIO
 
 from telemetry import CHANNELS
@@ -37,3 +39,22 @@ def export_csv(rows):
         data = row.to_dict()
         writer.writerow([data[field] for field in fields])
     return output.getvalue()
+
+
+def summarize(rows):
+    stats = {}
+    if rows:
+        for key in CHANNELS:
+            values = [getattr(row, key) for row in rows]
+            stats[key] = {
+                "min": min(values),
+                "max": max(values),
+                "mean": round(fmean(values), 2),
+                "stddev": round(pstdev(values), 2),
+                "delta": values[0] - values[-1],
+            }
+    return {
+        "count": len(rows),
+        "predictions": Counter(row.prediction for row in rows),
+        "channels": stats,
+    }
