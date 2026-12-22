@@ -17,12 +17,16 @@ def split_sessions(path, rows, holdout):
     if not path:
         raise ValueError("Use --csv and a session column with --holdout")
     train, test = [], []
+    seen = set()
     with open(path, encoding="utf-8-sig", newline="") as file:
         for raw, row in zip(csv.DictReader(file), rows, strict=True):
             session = raw.get("session")
             if not session:
                 raise ValueError("Missing session identifier")
+            seen.add(session)
             (test if session in holdout else train).append(row)
+    if set(holdout) - seen:
+        raise ValueError("Unknown session in holdout")
     if not test or not train:
         raise ValueError("Hold out at least one session and leave training sessions")
     train_labels = {label for _, label in train}
