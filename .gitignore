@@ -26,3 +26,11 @@ instance/
 .Trashes
 ehthumbs.db
 Thumbs.db
+
+# Local experiments and development tools
+.pytest_cache/
+.ruff_cache/
+experiments/
+.coverage
+.env.*
+!.env.example
