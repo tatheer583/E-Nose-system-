@@ -4,6 +4,16 @@ const char* const KEYS[] = {"mq2", "mq3", "mq5", "mq7", "mq135"};
 const unsigned long INTERVAL_MS = 2000;
 unsigned long previous = 0;
 
+const byte SAMPLES = 8;
+static_assert(SAMPLES > 0, "SAMPLES must be positive");
+
+int readMean(byte pin) {
+  analogRead(pin);  // Discard the first conversion after switching channels.
+  unsigned long sum = 0;
+  for (byte i = 0; i < SAMPLES; ++i) sum += analogRead(pin);
+  return (sum + SAMPLES / 2) / SAMPLES;
+}
+
 void setup() {
   Serial.begin(9600);
 }
@@ -19,7 +29,7 @@ void loop() {
     Serial.print('"');
     Serial.print(KEYS[i]);
     Serial.print("\":");
-    Serial.print(analogRead(PINS[i]));
+    Serial.print(readMean(PINS[i]));
   }
   Serial.println('}');
 }
