@@ -2,6 +2,8 @@
 
 import csv
 import os
+import sys
+from threading import Thread
 from pathlib import Path
 
 from playwright.sync_api import expect, sync_playwright
@@ -34,9 +36,42 @@ def offline(browser):
     page.close()
 
 
+def live(browser):
+    sys.path.insert(0, str(ROOT / "backend"))
+    from app import create_app
+    from werkzeug.serving import make_server
+
+    app = create_app({"SQLALCHEMY_DATABASE_URI": "sqlite:///:memory:", "DATASET": None, "WRITE_KEY": None})
+    server = make_server("127.0.0.1", 0, app)
+    thread = Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    page = browser.new_page()
+    try:
+        url = f"http://127.0.0.1:{server.server_port}"
+        page.goto(url)
+        expect(page.locator("#status")).to_have_text("Waiting")
+        response = page.request.post(url + "/sensor-data", data={
+            "mq2": 30, "mq3": 10, "mq5": 20, "mq7": 10, "mq135": 50, "source": "serial"
+        })
+        assert response.status == 201
+        page.locator("#source").select_option("serial")
+        expect(page.locator("#status")).to_have_text("Live")
+        expect(page.locator("#cards strong").first).to_have_text("30")
+        page.route("**/history?*", lambda route: route.abort())
+        page.locator("#window").select_option("30")
+        expect(page.locator("#status")).to_have_text("Offline")
+        expect(page.locator("#export")).to_be_disabled()
+    finally:
+        page.close()
+        server.shutdown()
+        server.server_close()
+        thread.join()
+
+
 if __name__ == "__main__":
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(executable_path=os.getenv("CHROME_PATH"))
         offline(browser)
+        live(browser)
         browser.close()
         print("Browser checks passed")
