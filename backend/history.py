@@ -7,6 +7,7 @@ from io import StringIO
 from statistics import fmean, pstdev
 
 from models import SampleDetail, SensorLog
+from quality import diagnostics
 from telemetry import CHANNELS
 
 SOURCES = ("api", "serial", "simulator", "replay")
@@ -79,4 +80,5 @@ def summarize(rows):
         "count": len(rows),
         "predictions": Counter(row.prediction for row in rows),
         "channels": stats,
+        "quality": diagnostics([row.to_dict() for row in rows]),
     }
