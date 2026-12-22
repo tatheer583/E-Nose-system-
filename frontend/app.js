@@ -136,6 +136,8 @@ $("#export").onclick = () => {
 };
 
 function render() {
+  $("#seek").value = cursor;
+  $("#position").textContent = cursor + " / " + demoRows.length;
   drawChart();
   renderLog();
   const latest = rows.at(-1);
@@ -177,6 +179,7 @@ async function refresh() {
   if (paused) return;
   const demo = source.value === "demo";
   const limit = Number($("#window").value);
+  $("#playback").hidden = !demo;
   $("#context").textContent = demo ? "Synthetic demo · No hardware connected to this view" : "Live inputs · Polling every 2 seconds";
   $("#message").hidden = true;
   try {
@@ -243,6 +246,17 @@ source.onchange = () => {
   rows = [];
   render();
   resume();
+};
+$("#seek").oninput = event => {
+  if (source.value !== "demo") return;
+  clearTimeout(timer);
+  generation++;
+  paused = true;
+  cursor = Number(event.target.value);
+  rows = demoRows.slice(Math.max(0, cursor - Number($("#window").value)), cursor);
+  status("Paused");
+  $("#pause").textContent = cursor === demoRows.length ? "Replay" : "Resume";
+  render();
 };
 $("#window").onchange = resume;
 if (location.protocol === "file:") {
