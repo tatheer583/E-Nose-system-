@@ -4,6 +4,7 @@ from hmac import compare_digest
 import os
 
 from flask import Flask, jsonify, request
+from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 
 from alerts import AlertManager
@@ -25,7 +26,12 @@ def create_app(overrides=None):
 
     @app.get("/health")
     def health():
-        return jsonify(status="healthy", service="E-Nose API")
+        try:
+            db.session.execute(text("SELECT 1 FROM sensor_log LIMIT 1"))
+        except SQLAlchemyError:
+            return jsonify(status="unavailable"), 503
+        return jsonify(status="healthy", service="E-Nose API", model=model.source,
+                       training_rows=model.samples, write_key_required=bool(app.config["WRITE_KEY"]))
 
     @app.errorhandler(413)
     def too_large(_error):
