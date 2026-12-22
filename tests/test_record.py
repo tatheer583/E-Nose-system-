@@ -2,10 +2,10 @@ import json
 from unittest.mock import Mock
 
 import pytest
-from combine import combine
-from record import capture
 
+from combine import combine
 from dataset import load_rows
+from record import capture
 
 
 def test_record_and_combine(tmp_path, frame):

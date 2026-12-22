@@ -1,4 +1,5 @@
 import pytest
+
 from analyze import analyze
 from quality import diagnostics
 

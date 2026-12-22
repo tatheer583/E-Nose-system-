@@ -11,4 +11,4 @@ line-length = 100
 select = ["E4", "E7", "E9", "F", "I"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["alerts", "app", "config", "dataset", "history", "ml_core", "mock_sender", "models", "replay", "scenarios", "sender", "serial_bridge", "telemetry", "train_model"]
+known-first-party = ["alerts", "analyze", "backup", "combine", "quality", "record", "app", "config", "dataset", "history", "ml_core", "mock_sender", "models", "replay", "scenarios", "sender", "serial_bridge", "telemetry", "train_model"]
