@@ -34,3 +34,6 @@ experiments/
 .coverage
 .env.*
 !.env.example
+
+# Legacy generated models
+*.pkl
