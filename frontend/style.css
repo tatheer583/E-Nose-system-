@@ -49,3 +49,9 @@ footer { text-align: center; margin: 24px 0 }
 #legend button[aria-pressed=false] { text-decoration: line-through; opacity: .6 }
 #fingerprint svg { display: block; width: 100%; height: 190px }
 #fingerprint text { fill: #d3eae2; font-weight: 500 }
+#cards small { color: var(--muted); font-size: 12px }
+meter { display: block; width: 100%; height: 12px; margin: 4px 0 8px; border: 0 }
+meter::-webkit-meter-bar { background: #edf1f0; border: 0 }
+meter::-webkit-meter-optimum-value { background: var(--color); border-radius: 6px }
+meter::-moz-meter-bar { background: var(--color) }
+#cards strong::after { content: " ADC"; font-size: 12px; letter-spacing: 0; font-weight: 500; color: var(--muted) }

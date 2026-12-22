@@ -103,10 +103,18 @@ function fingerprint(latest) {
   for (const [cx, cy] of dots) svg(graph, "circle", {cx, cy, r: 3, fill: "#b5ffa3"});
 }
 
+let baseline;
+$("#baseline").onclick = () => {
+  baseline = baseline ? null : rows.at(-1);
+  render();
+};
+
 function render() {
   drawChart();
   const latest = rows.at(-1);
   fingerprint(latest);
+  $("#baseline").disabled = !latest && !baseline;
+  $("#baseline").textContent = baseline ? "Clear baseline · " + time(baseline) : "Set baseline";
   $("#label").textContent = latest?.prediction ?? "Waiting";
   $("#model").textContent = latest ? latest.model + " model" : "No data";
   $("#clock").textContent = latest ? time(latest) + " UTC" : "";
@@ -119,7 +127,19 @@ function render() {
     title.textContent = name;
     const value = document.createElement("strong");
     value.textContent = latest ? number(latest[key]) : "—";
-    card.append(title, value);
+    const detail = document.createElement("small");
+    if (latest && baseline) {
+      const diff = latest[key] - baseline[key];
+      detail.textContent = (diff > 0 ? "+" : "") + number(diff) + " vs baseline";
+    } else if (latest) {
+      const series = rows.map(row => row[key]);
+      detail.textContent = "Range " + number(Math.min(...series)) + " – " + number(Math.max(...series));
+    }
+    const meter = document.createElement("meter");
+    meter.max = 1023;
+    meter.value = latest?.[key] ?? 0;
+    meter.setAttribute("aria-label", name + " ADC");
+    card.append(title, value, meter, detail);
     return card;
   }));
 }
@@ -191,6 +211,7 @@ $("#pause").onclick = () => {
   $("#pause").textContent = "Resume";
 };
 source.onchange = () => {
+  baseline = null;
   cursor = 100;
   rows = [];
   render();
