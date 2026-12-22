@@ -1,96 +1,66 @@
-<div align="center">
-  <img src="docs/circuit_diagram.png" alt="Smart E-Nose Logo" width="200"/>
-  <h1>🌌 Smart E-Nose AI</h1>
-  <p><strong>An Intelligent Olfactory System for Real-Time Atmospheric Safety</strong></p>
+# E-Nose · Open-source electronic nose
 
-  <p>
-    <img src="https://img.shields.io/badge/Status-Active-success?style=for-the-badge" alt="Status" />
-    <img src="https://img.shields.io/badge/AI-Random_Forest-blue?style=for-the-badge" alt="AI" />
-    <img src="https://img.shields.io/badge/IoT-Arduino-00979D?style=for-the-badge" alt="IoT" />
-    <img src="https://img.shields.io/badge/UI-Glassmorphism-ff69b4?style=for-the-badge" alt="UI" />
-  </p>
-</div>
+[![Checks](https://github.com/tatheer583/E-Nose-system-/actions/workflows/checks.yml/badge.svg)](https://github.com/tatheer583/E-Nose-system-/actions/workflows/checks.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-105848)](LICENSE)
 
+Record five Arduino MQ sensor channels, compare their response patterns and train a random forest on your own labeled experiments. The dashboard runs offline with a built-in demo.
 
+**[Download the demo and source](https://github.com/tatheer583/E-Nose-system-/archive/refs/heads/main.zip)** · [Hardware setup](docs/hardware.md) · [API](docs/api.md) · [Training guide](docs/experiments.md) · [Contribute](CONTRIBUTING.md)
 
-## 📖 Executive Summary
-The **Smart E-Nose AI** is a cutting-edge IoT solution that bridges the gap between physical chemical sensing and machine intelligence. By fusing data from a 5-sensor array (MQ series), the system employs a **Random Forest Machine Learning model** to classify air quality with high precision, identifying hazards like gas leaks, smoke, and pollutants in real-time.
+![Dashboard with a five-channel sensor fingerprint, trend chart and baseline controls](docs/dashboard.png)
 
-Designed for schools, offices, and industrial environments, it provides a high-performance visual dashboard that turns invisible atmospheric data into actionable safety insights.
+> [!IMPORTANT]
+> The default model and demo use synthetic data. The readings are raw 10-bit ADC counts. This project has no validated gas concentration estimates or safety classifications. Never rely on it as a gas, smoke or carbon monoxide alarm.
 
+## Try it without installing anything
 
-## 🔥 Key Innovations
+1. Download the ZIP above and extract it.
+2. Open **`frontend/dashboard.html`** in a modern browser. Keep the neighboring JavaScript and CSS files together.
+3. Drag the demo slider to sample 15, click **Set baseline**, then move to sample 55. Compare the five channel changes and export the window to CSV.
 
-### 🧠 1. Machine Learning Core
-Unlike threshold-based alarms, our system uses **Pattern Recognition**. It analyzes the "signature" of various gases across multiple sensors to distinguish between:
-*   ✅ **Clean Air** (Baseline)
-*   🔥 **Smoke/Fire**
-*   ⚠️ **Gas Leaks** (LPG/Methane)
-*   🍷 **Alcohol Vapors**
-*   🌫️ **Polluted/Stale Air**
+The [dashboard walkthrough](docs/dashboard.md) explains the chart, model score and signal flags.
 
-### 💻 2. Next-Gen Dashboard
-Built with a sleek **Glassmorphism design**, the UI features:
-*   **Reactive Background**: Particle simulations that turn red and chaotic during hazard detection.
-*   **Live Analytics**: Time-series charts powered by Chart.js for trend tracking.
-*   **Zero-Latency Bridge**: A multi-threaded Python bridge that syncs hardware data to the web in milliseconds.
+## Run a live session
 
-### 🛠️ 3. Robust Architecture
-*   **Hardware**: Arduino Uno + MQ-2, MQ-3, MQ-5, MQ-7, MQ-135 sensors.
-*   **Backend**: Python Flask REST API with SQLite persistence.
-*   **Simulator**: Built-in software-based sensor simulation for hardware-free development.
+Use Python 3.11 or 3.12. From the repository root, run `start.bat` on Windows or `./start.sh` on Linux and macOS. The launchers create a local Python environment, install dependencies and start the API.
 
+For manual setup, activate a Python virtual environment and run
 
-## 🔌 Hardware Configuration
-The system uses a "Multi-Sensor Fusion" approach:
+```sh
+python -m pip install -r backend/requirements.txt
+python backend/app.py
+```
 
-| Sensor | Target Detection | Primary Use Case |
-| :--- | :--- | :--- |
-| **MQ-2** | Smoke, LPG, Propane | Fire & Kitchen Safety |
-| **MQ-3** | Alcohol, Ethanol | Lab & Workplace Monitoring |
-| **MQ-5** | Natural Gas, LPG | Leak Detection |
-| **MQ-7** | Carbon Monoxide | Indoor Air Quality |
-| **MQ-135**| Benzene, Ammonia | Pollution & IAQ |
+Open [the dashboard](http://127.0.0.1:5000/). In a second terminal, use the same environment and start one input.
 
----
+| Input | Command |
+| --- | --- |
+| Repeatable simulator | `python backend/mock_sender.py --scenario cycle --count 60` |
+| Example CSV | `python backend/replay.py examples/sessions.csv` |
+| Arduino Uno | `python backend/serial_bridge.py --list` then `python backend/serial_bridge.py --port COM4` with your port |
 
-## 🚀 Quick Start (Local Setup)
+The server stores readings in SQLite. Choose a source to keep simulated and hardware readings separate in the view. The demo recording never writes to the database.
 
-### 1. Prerequisites
-*   Python 3.10+
-*   Browser (Chrome/Edge/Firefox)
-...
-### 2. Launching the System
-We have simplified the deployment process. You don't need to configure any databases or accounts.
+## What you can build
 
-1.  **Run the Automator:**
-    ```bash
-    ./start.bat
-    ....
-    *This will automatically launch the Backend, Frontend, and Mock Simulator.*
+| Goal | Where to start |
+| --- | --- |
+| Stream MQ-2, MQ-3, MQ-5, MQ-7 and MQ-135 readings | [Uno pin map, sketch and serial troubleshooting](docs/hardware.md) |
+| Capture labeled sessions and measure baseline noise or drift | [Experiment guide](docs/experiments.md) |
+| Evaluate the classifier on independent recordings | [Small reproducible dataset](examples/) |
+| Query sensor history, filter by UTC time or export CSV | [HTTP reference](docs/api.md) |
+| Run Docker Compose or back up the database | [Deployment guide](docs/deployment.md) |
 
-2.  **Access the Interface:**
-    Open [http://localhost:8000/dashboard.html](http://localhost:8000/dashboard.html) in your browser.
+## Evaluate the included example
 
+```sh
+python backend/train_model.py --csv examples/sessions.csv --holdout baseline-b gas-b
+```
 
-## 🛡️ Real-World Applications
-*   **🏫 Smart Schools:** Monitoring chemistry labs and cafeterias for hazardous gas buildup.
-*   **🏢 Modern Offices:** Ensuring optimal air quality (IAQ) for employee productivity and health.
-*   **🏭 Industrial Safety:** Early warning systems for warehouses storing volatile organic compounds (VOCs).
+The example fits six synthetic rows and evaluates four rows from separate sessions. The JSON report includes class counts, a confusion matrix and per-channel importance. Replace the example with independently labeled recordings before drawing conclusions about a physical sensor array.
 
+## Contributing
 
-## 🔮 Future Roadmap
-- [ ] **Mobile App:** Cross-platform Flutter app for remote notifications.
-- [ ] **Cloud Integration:** Data synchronization with AWS IoT Core.
-- [x] **Predictive Alerts:** SMS/Email notifications via Twilio and SendGrid.
-- [ ] **Advanced AI:** Transitioning to LSTM (Long Short-Term Memory) neural networks for temporal data analysis.
+Bug reports with a small reproducible sample, tested board configurations and independently evaluated datasets are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for the test commands and [SECURITY.md](SECURITY.md) for sensitive reports.
 
-
-
-## 📝 License
-Distributed under the MIT License. See `LICENSE` for more information.
-
-
-<div align="center">
-  <p>Built with ❤️ for a Safer Environment</p>
-</div>
+Released under the [MIT license](LICENSE).
