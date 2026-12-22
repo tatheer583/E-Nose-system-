@@ -29,7 +29,9 @@ class SensorLog(db.Model):
     prediction = db.Column(db.String(50))
     timestamp = db.Column(db.DateTime, default=utc_now)
     user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=True)
-    detail = db.relationship("SampleDetail", uselist=False, lazy="joined", cascade="all, delete-orphan")
+    detail = db.relationship(
+        "SampleDetail", uselist=False, lazy="joined", cascade="all, delete-orphan"
+    )
 
     def to_dict(self):
         return {

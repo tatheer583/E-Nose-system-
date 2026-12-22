@@ -3,8 +3,8 @@
 import csv
 import os
 import sys
-from threading import Thread
 from pathlib import Path
+from threading import Thread
 
 from playwright.sync_api import expect, sync_playwright
 
@@ -38,10 +38,13 @@ def offline(browser):
 
 def live(browser):
     sys.path.insert(0, str(ROOT / "backend"))
-    from app import create_app
     from werkzeug.serving import make_server
 
-    app = create_app({"SQLALCHEMY_DATABASE_URI": "sqlite:///:memory:", "DATASET": None, "WRITE_KEY": None})
+    from app import create_app
+
+    app = create_app(
+        {"SQLALCHEMY_DATABASE_URI": "sqlite:///:memory:", "DATASET": None, "WRITE_KEY": None}
+    )
     server = make_server("127.0.0.1", 0, app)
     thread = Thread(target=server.serve_forever, daemon=True)
     thread.start()
@@ -50,9 +53,10 @@ def live(browser):
         url = f"http://127.0.0.1:{server.server_port}"
         page.goto(url)
         expect(page.locator("#status")).to_have_text("Waiting")
-        response = page.request.post(url + "/sensor-data", data={
-            "mq2": 30, "mq3": 10, "mq5": 20, "mq7": 10, "mq135": 50, "source": "serial"
-        })
+        response = page.request.post(
+            url + "/sensor-data",
+            data={"mq2": 30, "mq3": 10, "mq5": 20, "mq7": 10, "mq135": 50, "source": "serial"},
+        )
         assert response.status == 201
         page.locator("#source").select_option("serial")
         expect(page.locator("#status")).to_have_text("Live")

@@ -11,12 +11,15 @@ def test_synthetic():
     assert {label for _, label in synthetic(1)} == set(LABELS)
 
 
-@pytest.mark.parametrize("data,match", [
-    ("invalid", "headers"),
-    (HEADER + "0,1,2,3,4,Other", "line 2"),
-    (HEADER + "0,1,2,3,nan,Clean Air", "mq135"),
-    (HEADER + "0,1,2,3,4,Clean Air", "two different"),
-])
+@pytest.mark.parametrize(
+    "data,match",
+    [
+        ("invalid", "headers"),
+        (HEADER + "0,1,2,3,4,Other", "line 2"),
+        (HEADER + "0,1,2,3,nan,Clean Air", "mq135"),
+        (HEADER + "0,1,2,3,4,Clean Air", "two different"),
+    ],
+)
 def test_bad_dataset(tmp_path, data, match):
     path = tmp_path / "input.csv"
     path.write_text(data)

@@ -7,12 +7,14 @@ from telemetry import CHANNELS
 
 @pytest.fixture(scope="module")
 def app():
-    return create_app({
-        "TESTING": True,
-        "SQLALCHEMY_DATABASE_URI": "sqlite:///:memory:",
-        "DATASET": None,
-        "WRITE_KEY": None,
-    })
+    return create_app(
+        {
+            "TESTING": True,
+            "SQLALCHEMY_DATABASE_URI": "sqlite:///:memory:",
+            "DATASET": None,
+            "WRITE_KEY": None,
+        }
+    )
 
 
 @pytest.fixture

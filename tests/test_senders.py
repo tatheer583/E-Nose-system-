@@ -10,7 +10,9 @@ from sender import send
 from serial_bridge import parse_frame
 
 
-@pytest.mark.parametrize("raw", [b"\xff\n", b"{}", b"Booting...\n", b"[]" + b" " * 512 + b"\n", b"null\n"])
+@pytest.mark.parametrize(
+    "raw", [b"\xff\n", b"{}", b"Booting...\n", b"[]" + b" " * 512 + b"\n", b"null\n"]
+)
 def test_invalid_frame(raw):
     with pytest.raises(ValueError):
         parse_frame(raw)

@@ -1,7 +1,7 @@
 """Local dashboard and sensor API."""
 
-from hmac import compare_digest
 import os
+from hmac import compare_digest
 from pathlib import Path
 
 from flask import Flask, Response, jsonify, request
@@ -17,7 +17,11 @@ from telemetry import readings
 
 
 def create_app(overrides=None):
-    app = Flask(__name__, static_folder=str(Path(__file__).resolve().parents[1] / "frontend"), static_url_path="")
+    app = Flask(
+        __name__,
+        static_folder=str(Path(__file__).resolve().parents[1] / "frontend"),
+        static_url_path="",
+    )
     app.config.from_mapping(settings())
     app.config.update(overrides or {})
     db.init_app(app)
@@ -37,8 +41,13 @@ def create_app(overrides=None):
             db.session.execute(text("SELECT 1 FROM sensor_log LIMIT 1"))
         except SQLAlchemyError:
             return jsonify(status="unavailable"), 503
-        return jsonify(status="healthy", service="E-Nose API", model=model.source,
-                       training_rows=model.samples, write_key_required=bool(app.config["WRITE_KEY"]))
+        return jsonify(
+            status="healthy",
+            service="E-Nose API",
+            model=model.source,
+            training_rows=model.samples,
+            write_key_required=bool(app.config["WRITE_KEY"]),
+        )
 
     @app.errorhandler(413)
     def too_large(_error):
@@ -58,8 +67,11 @@ def create_app(overrides=None):
         if source not in SOURCES:
             return jsonify(error="Unsupported source"), 400
         prediction, score = model.classify(values)
-        row = SensorLog(**values, prediction=prediction,
-                        detail=SampleDetail(source=source, model=model.source, score=score))
+        row = SensorLog(
+            **values,
+            prediction=prediction,
+            detail=SampleDetail(source=source, model=model.source, score=score),
+        )
         try:
             db.session.add(row)
             db.session.commit()
@@ -92,8 +104,11 @@ def create_app(overrides=None):
             rows = window(request.args, default=500, maximum=10000)
         except ValueError as exc:
             return jsonify(error=str(exc)), 400
-        return Response(export_csv(rows), mimetype="text/csv",
-                        headers={"Content-Disposition": "attachment; filename=enose.csv"})
+        return Response(
+            export_csv(rows),
+            mimetype="text/csv",
+            headers={"Content-Disposition": "attachment; filename=enose.csv"},
+        )
 
     @app.get("/summary")
     def summary():

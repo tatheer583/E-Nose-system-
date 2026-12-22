@@ -29,19 +29,23 @@ def test_invalid(client, frame, payload):
 
 def test_body(client):
     assert client.post("/sensor-data", data="{", content_type="application/json").status_code == 400
-    assert client.post("/sensor-data", json={"pad": "a"*4096}).status_code == 413
+    assert client.post("/sensor-data", json={"pad": "a" * 4096}).status_code == 413
 
 
 def test_key(app, client, monkeypatch, frame):
     monkeypatch.setitem(app.config, "WRITE_KEY", "test-value")
     assert client.post("/sensor-data", json=frame).status_code == 401
-    assert client.post("/sensor-data", json=frame, headers={"X-API-Key": "test-value"}).status_code == 201
+    assert (
+        client.post("/sensor-data", json=frame, headers={"X-API-Key": "test-value"}).status_code
+        == 201
+    )
     assert b"test-value" not in client.get("/health").data
 
 
 def test_commit_error(client, frame, monkeypatch):
     def fail():
         raise SQLAlchemyError("internal details")
+
     monkeypatch.setattr(db.session, "commit", fail)
     response = client.post("/sensor-data", json=frame)
     assert response.status_code == 503

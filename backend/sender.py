@@ -4,8 +4,6 @@ import argparse
 import math
 import os
 
-import requests
-
 from telemetry import readings
 
 
@@ -25,7 +23,9 @@ def interval(value):
 
 def options(description):
     parser = argparse.ArgumentParser(description=description)
-    parser.add_argument("--url", default=os.getenv("ENOSE_URL", "http://127.0.0.1:5000/sensor-data"))
+    parser.add_argument(
+        "--url", default=os.getenv("ENOSE_URL", "http://127.0.0.1:5000/sensor-data")
+    )
     return parser
 
 

@@ -1,9 +1,9 @@
 """Evaluate a repeatable split of the same data used by the service."""
 
 import argparse
-from collections import Counter
 import json
 import os
+from collections import Counter
 
 from sklearn.metrics import classification_report, confusion_matrix
 from sklearn.model_selection import train_test_split
@@ -29,7 +29,9 @@ def evaluate(rows):
         "test_size": len(test),
         "labels": order,
         "matrix": confusion_matrix(expected, predicted, labels=order).tolist(),
-        "report": classification_report(expected, predicted, labels=order, output_dict=True, zero_division=0),
+        "report": classification_report(
+            expected, predicted, labels=order, output_dict=True, zero_division=0
+        ),
     }
 
 
