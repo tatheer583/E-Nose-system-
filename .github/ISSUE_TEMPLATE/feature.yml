@@ -1,0 +1,21 @@
+name: Feature request
+description: Propose a sensor, analysis tool or workflow
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What experiment or workflow is blocked?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: How should it work?
+      description: Include expected inputs, outputs and any compatibility constraints.
+    validations:
+      required: true
+  - type: textarea
+    id: verification
+    attributes:
+      label: How could a contributor test it?
+      description: A synthetic example or a board and sensor configuration helps.
