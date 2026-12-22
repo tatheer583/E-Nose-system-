@@ -33,11 +33,11 @@ def create_app(config_name='default'):
 
     # Initialize ML Core and Alert Manager
     global ml_core, alert_manager
-    ml_core = MLCore(app.config['MODEL_PATH'])
+    ml_core = MLCore(os.getenv('ENOSE_DATASET'))
     alert_manager = AlertManager(app.config)
     
     with app.app_context():
-        ml_core.load_model()
+
         db.create_all()
 
     # --- API Routes ---
