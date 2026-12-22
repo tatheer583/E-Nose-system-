@@ -11,6 +11,7 @@ from sklearn.model_selection import train_test_split
 
 from dataset import load_rows
 from ml_core import features, fit
+from telemetry import CHANNELS
 
 
 def split_sessions(path, rows, holdout):
@@ -51,6 +52,9 @@ def evaluate(rows, path=None, holdout=None):
     predicted = classifier.predict([features(data) for data, _ in test])
     order = sorted(counts)
     return {
+        "feature_importance": dict(zip(CHANNELS, classifier.feature_importances_, strict=True)),
+        "train_counts": dict(Counter(label for _, label in train)),
+        "test_counts": dict(Counter(expected)),
         "train_size": len(train),
         "test_size": len(test),
         "labels": order,
