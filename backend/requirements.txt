@@ -1,9 +1,6 @@
-flask
-flask-sqlalchemy
-flask-bcrypt
-flask-cors
-scikit-learn
-pandas
-numpy
-requests
-pyserial
+Flask>=3.1,<4
+Flask-SQLAlchemy>=3.1,<4
+scikit-learn>=1.5,<2
+requests>=2.32,<3
+pyserial>=3.5,<4
+gunicorn>=23,<27; platform_system != "Windows"
