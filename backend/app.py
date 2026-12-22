@@ -34,7 +34,7 @@ def create_app(config_name='default'):
     # Initialize ML Core and Alert Manager
     global ml_core, alert_manager
     ml_core = MLCore(os.getenv('ENOSE_DATASET'))
-    alert_manager = AlertManager(app.config)
+    alert_manager = AlertManager()
     
     with app.app_context():
 
