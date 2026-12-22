@@ -11,6 +11,10 @@ if not exist ".venv\Scripts\python.exe" (
   if errorlevel 1 goto failure
 )
 set "PY=.venv\Scripts\python.exe"
+"%PY%" -m pip --version >nul 2>nul
+if errorlevel 1 (
+  "%PY%" -m ensurepip --upgrade || goto failure
+)
 "%PY%" -m pip install -r backend\requirements.txt || goto failure
 if not defined PORT set PORT=5000
 echo Open http://127.0.0.1:%PORT%/#demo for the demo or select a live source.
