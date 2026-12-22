@@ -1,5 +1,6 @@
 """Local dashboard and sensor API."""
 
+from hmac import compare_digest
 import os
 
 from flask import Flask, jsonify, request
@@ -26,8 +27,16 @@ def create_app(overrides=None):
     def health():
         return jsonify(status="healthy", service="E-Nose API")
 
+    @app.errorhandler(413)
+    def too_large(_error):
+        return jsonify(error="Payload exceeds size limit"), 413
+
     @app.post("/sensor-data")
     def receive():
+        key = app.config["WRITE_KEY"]
+        supplied = request.headers.get("X-API-Key", "")
+        if key and not compare_digest(key.encode(), supplied.encode()):
+            return jsonify(error="Invalid write key"), 401
         try:
             values = readings(request.get_json(silent=True))
         except ValueError as exc:
