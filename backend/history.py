@@ -2,6 +2,7 @@
 
 import csv
 from collections import Counter
+from datetime import UTC, datetime
 from io import StringIO
 from statistics import fmean, pstdev
 
@@ -23,6 +24,16 @@ def positive(args, name, default, maximum):
     return int(value)
 
 
+def parse_utc(value):
+    try:
+        instant = datetime.fromisoformat(value)
+        if instant.tzinfo:
+            return instant.astimezone(UTC).replace(tzinfo=None)
+    except (ValueError, OverflowError):
+        pass
+    raise ValueError("Use an ISO 8601 timestamp with Z or a UTC offset")
+
+
 def window(args, default=50, maximum=500):
     query = SensorLog.query
     source = args.get("source")
@@ -30,6 +41,10 @@ def window(args, default=50, maximum=500):
         if source not in SOURCES:
             raise ValueError("Unsupported source")
         query = query.join(SampleDetail).filter(SampleDetail.source == source)
+    if "since" in args:
+        query = query.filter(SensorLog.timestamp >= parse_utc(args["since"]))
+    if "until" in args:
+        query = query.filter(SensorLog.timestamp < parse_utc(args["until"]))
     if "before" in args:
         query = query.filter(SensorLog.id < positive(args, "before", 1, 2**63 - 1))
     return (
