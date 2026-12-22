@@ -13,7 +13,7 @@ from config import settings
 from history import SOURCES, export_csv, summarize, window
 from ml_core import MLCore
 from models import SampleDetail, SensorLog, db
-from telemetry import readings
+from telemetry import ADC_MAX, CHANNELS, readings
 
 
 def create_app(overrides=None):
@@ -47,6 +47,18 @@ def create_app(overrides=None):
             model=model.source,
             training_rows=model.samples,
             write_key_required=bool(app.config["WRITE_KEY"]),
+        )
+
+    @app.get("/metadata")
+    def metadata():
+        return jsonify(
+            channels=CHANNELS,
+            units="ADC counts",
+            minimum=0,
+            maximum=ADC_MAX,
+            labels=model.model.classes_.tolist(),
+            source_types=SOURCES,
+            model=model.source,
         )
 
     @app.errorhandler(413)
