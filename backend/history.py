@@ -1,5 +1,9 @@
 """Shared window selection for the dashboard and exports."""
 
+import csv
+from io import StringIO
+
+from telemetry import CHANNELS
 from models import SampleDetail, SensorLog
 
 SOURCES = ("api", "serial", "simulator", "replay")
@@ -22,3 +26,14 @@ def window(args, default=50, maximum=500):
     if "before" in args:
         query = query.filter(SensorLog.id < positive(args, "before", 1, 2**63 - 1))
     return query.order_by(SensorLog.id.desc()).limit(positive(args, "limit", default, maximum)).all()
+
+
+def export_csv(rows):
+    output = StringIO(newline="")
+    writer = csv.writer(output)
+    fields = ["id", "time_utc", "source", *CHANNELS, "prediction", "model", "score"]
+    writer.writerow(fields)
+    for row in reversed(rows):
+        data = row.to_dict()
+        writer.writerow([data[field] for field in fields])
+    return output.getvalue()

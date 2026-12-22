@@ -3,13 +3,13 @@
 from hmac import compare_digest
 import os
 
-from flask import Flask, jsonify, request
+from flask import Flask, Response, jsonify, request
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 
 from alerts import AlertManager
 from config import settings
-from history import SOURCES, window
+from history import SOURCES, export_csv, window
 from ml_core import MLCore
 from models import SampleDetail, SensorLog, db
 from telemetry import readings
@@ -79,6 +79,15 @@ def create_app(overrides=None):
         except ValueError as exc:
             return jsonify(error=str(exc)), 400
         return jsonify([row.to_dict() for row in rows])
+
+    @app.get("/history.csv")
+    def download():
+        try:
+            rows = window(request.args, default=500, maximum=10000)
+        except ValueError as exc:
+            return jsonify(error=str(exc)), 400
+        return Response(export_csv(rows), mimetype="text/csv",
+                        headers={"Content-Disposition": "attachment; filename=enose.csv"})
 
     return app
 
