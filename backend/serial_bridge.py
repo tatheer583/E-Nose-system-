@@ -1,69 +1,55 @@
-import serial
+"""Connect an Arduino by device name and forward newline-delimited JSON."""
+
 import json
-import requests
-import time
 import logging
+import time
 
-class SerialBridge:
-    """Bridges physical Arduino Serial data to the Backend API."""
+import requests
+import serial
+from serial.tools import list_ports
 
-    def __init__(self, port: str, baud_rate: int, api_url: str):
-        self.port = port
-        self.baud_rate = baud_rate
-        self.api_url = api_url
-        logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
-        self.logger = logging.getLogger(__name__)
+from sender import options, positive_int, send
+from telemetry import readings
 
-    def start(self):
-        """Starts the serial listener and forwards data to the API."""
-        self.logger.info(f"Connecting to Arduino on {self.port} at {self.baud_rate} baud...")
+
+def parse_frame(raw):
+    if len(raw) > 512 or not raw.endswith(b"\n"):
+        raise ValueError("Incomplete or oversized frame")
+    return readings(json.loads(raw.decode("utf-8")))
+
+
+def forward(device, session, url):
+    while True:
+        raw = device.read_until(size=513)
+        if not raw:
+            continue
         try:
-            with serial.Serial(self.port, self.baud_rate, timeout=1) as ser:
-                time.sleep(2)  # Wait for Arduino to reset/stabilize
-                self.logger.info("Connection established. Streaming telemetry...")
-                
-                while True:
-                    if ser.in_waiting > 0:
-                        raw_line = ser.readline().decode('utf-8').strip()
-                        if not raw_line:
-                            continue
-                            
-                        try:
-                            # Expecting structured JSON from Arduino: {"mq2": val, ...}
-                            sensor_data = json.loads(raw_line)
-                            self._forward_to_api(sensor_data)
-                        except json.JSONDecodeError:
-                            self.logger.warning(f"Malformed data received: {raw_line}")
-                        except Exception as e:
-                            self.logger.error(f"Processing error: {e}")
-                            
-        except serial.SerialException as e:
-            self.logger.error(f"Hardware Serial Error: {e}")
-        except KeyboardInterrupt:
-            self.logger.info("Bridge stopped by operator.")
+            data = parse_frame(raw)
+            send(session, url, data, "serial")
+        except (ValueError, requests.RequestException) as exc:
+            logging.warning("Skipped sample: %s", exc)
 
-    def _forward_to_api(self, data: dict):
-        """Internal helper to POST data to the REST endpoint."""
-        try:
-            response = requests.post(self.api_url, json=data, timeout=5)
-            response.raise_for_status()
-            prediction = response.json().get('prediction', 'Unknown')
-            self.logger.info(f"Data Forwarded | AI Result: {prediction}")
-        except requests.exceptions.RequestException as e:
-            self.logger.error(f"API unreachable: {e}")
+
+def main():
+    parser = options(__doc__)
+    parser.add_argument("--list", action="store_true", help="List devices and exit")
+    parser.add_argument("--port", help="COM3 or /dev/ttyACM0")
+    parser.add_argument("--baud", type=positive_int, default=9600)
+    args = parser.parse_args()
+    if args.list:
+        for port in list_ports.comports():
+            print(f"{port.device} | {port.description}")
+        return
+    if not args.port:
+        parser.error("Choose a --port from --list")
+    with requests.Session() as session:
+        with serial.Serial(args.port, args.baud, timeout=2) as device:
+            time.sleep(2)
+            forward(device, session, args.url)
+
 
 if __name__ == "__main__":
-    # Standard configuration
-    # Note: Operators should update SERIAL_PORT based on their local environment
-    CONFIG = {
-        "SERIAL_PORT": "COM3", 
-        "BAUD_RATE": 9600,
-        "API_URL": "http://127.0.0.1:5000/sensor-data"
-    }
-    
-    bridge = SerialBridge(
-        port=CONFIG["SERIAL_PORT"],
-        baud_rate=CONFIG["BAUD_RATE"],
-        api_url=CONFIG["API_URL"]
-    )
-    bridge.start()
+    try:
+        main()
+    except KeyboardInterrupt:
+        pass
