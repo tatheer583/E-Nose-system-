@@ -2,6 +2,7 @@
 
 from hmac import compare_digest
 import os
+from pathlib import Path
 
 from flask import Flask, Response, jsonify, request
 from sqlalchemy import text
@@ -16,7 +17,7 @@ from telemetry import readings
 
 
 def create_app(overrides=None):
-    app = Flask(__name__)
+    app = Flask(__name__, static_folder=str(Path(__file__).resolve().parents[1] / "frontend"), static_url_path="/assets")
     app.config.from_mapping(settings())
     app.config.update(overrides or {})
     db.init_app(app)
@@ -24,6 +25,11 @@ def create_app(overrides=None):
     events = AlertManager()
     with app.app_context():
         db.create_all()
+
+    @app.get("/")
+    @app.get("/dashboard.html")
+    def dashboard():
+        return app.send_static_file("dashboard.html")
 
     @app.get("/health")
     def health():
