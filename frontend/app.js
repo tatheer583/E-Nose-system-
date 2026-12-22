@@ -169,6 +169,16 @@ function render() {
     meter.value = latest?.[key] ?? 0;
     meter.setAttribute("aria-label", name + " ADC");
     card.append(title, value, meter, detail);
+    if (latest) {
+      const clipped = [0, 1023].includes(latest[key]);
+      const flat = rows.length >= 10 && rows.slice(-10).every(row => row[key] === latest[key]);
+      if (clipped || flat) {
+        const flag = document.createElement("small");
+        flag.className = "flag";
+        flag.textContent = clipped ? "At ADC limit" : "10 identical values";
+        card.append(flag);
+      }
+    }
     return card;
   }));
 }
