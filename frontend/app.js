@@ -78,9 +78,35 @@ function drawChart() {
 }
 new ResizeObserver(drawChart).observe($("#chart"));
 
+function fingerprint(latest) {
+  const host = $("#fingerprint");
+  host.replaceChildren();
+  if (!latest) return;
+  const graph = svg(host, "svg", {viewBox: "0 0 280 188", role: "img",
+    "aria-label": "Latest channel profile, 0 to 1023 ADC counts"});
+  function point(i, radius) {
+    const a = i * 2 * Math.PI / 5;
+    return [140 + radius * Math.sin(a), 98 - radius * Math.cos(a)];
+  }
+  for (const radius of [17, 34, 51, 68]) {
+    const points = channels.map((_, i) => point(i, radius)).join(" ");
+    svg(graph, "polygon", {points, fill: "none", stroke: "#407069"});
+  }
+  const dots = channels.map(([key, name], i) => {
+    const [x, y] = point(i, 68);
+    svg(graph, "line", {x1: 140, y1: 98, x2: x, y2: y, stroke: "#407069"});
+    const [tx, ty] = point(i, i === 0 ? 84 : 94);
+    svg(graph, "text", {x: tx, y: ty + 4, "text-anchor": "middle"}, name);
+    return point(i, latest[key] * 68 / 1023);
+  });
+  svg(graph, "polygon", {points: dots.join(" "), fill: "#b5ffa344", stroke: "#b5ffa3", "stroke-width": 2});
+  for (const [cx, cy] of dots) svg(graph, "circle", {cx, cy, r: 3, fill: "#b5ffa3"});
+}
+
 function render() {
   drawChart();
   const latest = rows.at(-1);
+  fingerprint(latest);
   $("#label").textContent = latest?.prediction ?? "Waiting";
   $("#model").textContent = latest ? latest.model + " model" : "No data";
   $("#clock").textContent = latest ? time(latest) + " UTC" : "";
