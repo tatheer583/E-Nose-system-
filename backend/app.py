@@ -9,6 +9,7 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from alerts import AlertManager
 from config import settings
+from history import SOURCES, window
 from ml_core import MLCore
 from models import SampleDetail, SensorLog, db
 from telemetry import readings
@@ -48,7 +49,7 @@ def create_app(overrides=None):
         except ValueError as exc:
             return jsonify(error=str(exc)), 400
         source = request.json.get("source", "api")
-        if source not in ("api", "serial", "simulator", "replay"):
+        if source not in SOURCES:
             return jsonify(error="Unsupported source"), 400
         prediction, score = model.classify(values)
         row = SensorLog(**values, prediction=prediction,
@@ -73,7 +74,10 @@ def create_app(overrides=None):
 
     @app.get("/history")
     def history():
-        rows = SensorLog.query.order_by(SensorLog.id.desc()).limit(50)
+        try:
+            rows = window(request.args)
+        except ValueError as exc:
+            return jsonify(error=str(exc)), 400
         return jsonify([row.to_dict() for row in rows])
 
     return app
