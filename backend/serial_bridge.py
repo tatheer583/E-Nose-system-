@@ -43,9 +43,17 @@ def main():
     if not args.port:
         parser.error("Choose a --port from --list")
     with requests.Session() as session:
-        with serial.Serial(args.port, args.baud, timeout=2) as device:
-            time.sleep(2)
-            forward(device, session, args.url)
+        delay = 1
+        while True:
+            try:
+                with serial.Serial(args.port, args.baud, timeout=2) as device:
+                    time.sleep(2)
+                    delay = 1
+                    forward(device, session, args.url)
+            except (serial.SerialException, OSError) as exc:
+                logging.warning("%s unavailable (%s). Retrying in %ss", args.port, exc, delay)
+                time.sleep(delay)
+                delay = min(30, delay * 2)
 
 
 if __name__ == "__main__":
