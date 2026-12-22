@@ -15,14 +15,55 @@ let rows = [];
 let paused = false;
 let generation = 0;
 let timer;
-let cursor = demoRows.length;
+let cursor = 100;
 
 function status(text, warning = false) {
   $("#status").textContent = text;
   $("#status").classList.toggle("warning", warning);
 }
 
+function svg(parent, tag, attrs, text) {
+  const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, value);
+  if (text !== undefined) node.textContent = text;
+  parent.append(node);
+  return node;
+}
+
+function drawChart() {
+  const host = $("#chart");
+  host.replaceChildren();
+  if (!rows.length) {
+    host.textContent = "Waiting for samples";
+    return;
+  }
+  const width = Math.max(220, host.clientWidth);
+  const chart = svg(host, "svg", {
+    viewBox: "0 0 " + width + " 230", role: "img",
+    "aria-label": "Raw ADC counts by sample, oldest to newest"
+  });
+  const x = i => 40 + (width - 68) * i / Math.max(1, rows.length - 1);
+  const y = value => 198 - 184 * value / 1023;
+  for (const tick of [0, 256, 512, 768, 1023]) {
+    svg(chart, "line", {x1: 40, x2: width - 24, y1: y(tick), y2: y(tick), stroke: "#e0e9e7"});
+    svg(chart, "text", {x: 29, y: y(tick) + 4, "text-anchor": "end"}, tick);
+  }
+  const divisions = Math.min(rows.length - 1, Math.max(1, Math.floor(width / 108)));
+  for (let i = 0; i <= divisions; i++) {
+    const j = Math.round(i * (rows.length - 1) / (divisions || 1));
+    svg(chart, "text", {x: x(j), y: 223, "text-anchor": "middle"}, time(rows[j]));
+  }
+  for (const [key, name, color] of channels) {
+    const points = rows.map((row, i) => x(i) + "," + y(row[key])).join(" ");
+    svg(chart, "polyline", {points, fill: "none", stroke: color, "stroke-width": 2.2,
+      "stroke-linejoin": "round", "aria-label": name});
+    svg(chart, "circle", {cx: x(rows.length - 1), cy: y(rows.at(-1)[key]), r: 3.5, fill: color});
+  }
+}
+new ResizeObserver(drawChart).observe($("#chart"));
+
 function render() {
+  drawChart();
   const latest = rows.at(-1);
   $("#label").textContent = latest?.prediction ?? "Waiting";
   $("#model").textContent = latest ? latest.model + " model" : "No data";
@@ -53,6 +94,11 @@ async function refresh() {
     if (demo) {
       rows = demoRows.slice(Math.max(0, cursor - limit), cursor);
       status("Demo");
+      if (cursor === demoRows.length) {
+        paused = true;
+        $("#pause").textContent = "Replay";
+        status("Demo ended");
+      }
     } else {
       const response = await fetch("/history?limit=" + limit + "&source=" + source.value, {
         cache: "no-store", signal: AbortSignal.timeout(6000)
@@ -61,7 +107,14 @@ async function refresh() {
       const data = await response.json();
       if (version !== generation) return;
       rows = data.reverse();
-      status(rows.length ? "Live" : "Waiting");
+      const age = rows.length ? Date.now() - Date.parse(rows.at(-1).time_utc) : 0;
+      const stale = age > 15000 || age < -15000 || !Number.isFinite(age);
+      status(stale ? "Stale" : rows.length ? "Live" : "Waiting", stale);
+      if (!rows.length || stale) {
+        $("#message").textContent = stale ? "Last recorded readings only. Check the sender and system clocks." :
+          "No readings yet. Select Demo recording above or connect a sender.";
+        $("#message").hidden = false;
+      }
     }
   } catch {
     if (version !== generation) return;
@@ -71,6 +124,7 @@ async function refresh() {
     $("#message").hidden = false;
   }
   render();
+  if (paused) return;
   timer = setTimeout(() => {
     if (demo) cursor = cursor % demoRows.length + 1;
     refresh();
@@ -84,14 +138,24 @@ function resume() {
 }
 
 $("#pause").onclick = () => {
-  if (paused) return resume();
+  if (paused) {
+    if (source.value === "demo" && cursor === demoRows.length) cursor = 1;
+    return resume();
+  }
   paused = true;
   clearTimeout(timer);
   generation++;
   status("Paused");
   $("#pause").textContent = "Resume";
 };
-source.onchange = resume;
+source.onchange = () => {
+  cursor = 100;
+  rows = [];
+  render();
+  resume();
+};
 $("#window").onchange = resume;
-if (location.protocol !== "file:" && location.hash !== "#demo") source.value = "";
+if (location.protocol === "file:") {
+  for (const option of source.options) option.disabled = option.value !== "demo";
+} else if (location.hash !== "#demo") source.value = "";
 refresh();
