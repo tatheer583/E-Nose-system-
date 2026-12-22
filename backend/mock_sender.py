@@ -22,7 +22,7 @@ def main():
     parser.add_argument("--scenario", choices=["cycle", *RANGES], default="cycle")
     parser.add_argument("--interval", type=interval, default=2)
     parser.add_argument("--count", type=positive_int)
-    parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--seed", type=int, default=7331)
     args = parser.parse_args()
     with requests.Session() as session:
         for i, data in enumerate(stream(args.scenario, args.seed), start=1):
