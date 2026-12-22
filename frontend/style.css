@@ -55,3 +55,8 @@ meter::-webkit-meter-bar { background: #edf1f0; border: 0 }
 meter::-webkit-meter-optimum-value { background: var(--color); border-radius: 6px }
 meter::-moz-meter-bar { background: var(--color) }
 #cards strong::after { content: " ADC"; font-size: 12px; letter-spacing: 0; font-weight: 500; color: var(--muted) }
+.scroll { overflow: auto; max-height: 320px; margin: 14px -6px 0 }
+table { border-collapse: collapse; width: 100%; font-size: 13px; white-space: nowrap; font-variant-numeric: tabular-nums }
+td, th { padding: 10px 12px; text-align: left; border-bottom: 1px solid #e7edeb }
+th { position: sticky; top: 0; font-size: 12px; color: var(--muted); background: #f6f9f8 }
+tr:hover { background: #f3faf7 }

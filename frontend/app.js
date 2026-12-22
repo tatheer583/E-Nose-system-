@@ -109,8 +109,35 @@ $("#baseline").onclick = () => {
   render();
 };
 
+function renderLog() {
+  $("#export").disabled = rows.length === 0;
+  $("#log tbody").replaceChildren(...rows.slice().reverse().map(row => {
+    const tr = document.createElement("tr");
+    const values = [row.time_utc.slice(0, 19).replace("T", " "), row.source,
+      ...channels.map(([key]) => number(row[key])), row.prediction];
+    for (const text of values) {
+      const td = document.createElement("td");
+      td.textContent = text;
+      tr.append(td);
+    }
+    return tr;
+  }));
+}
+
+$("#export").onclick = () => {
+  const fields = ["id", "time_utc", "source", ...channels.map(([key]) => key), "prediction", "model", "score"];
+  const lines = rows.map(row => fields.map(key => row[key]).join(","));
+  const blob = new Blob([[fields.join(","), ...lines, ""].join("\r\n")], {type: "text/csv"});
+  const link = document.createElement("a");
+  link.download = "enose-" + (source.value || "all") + ".csv";
+  link.href = URL.createObjectURL(blob);
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+};
+
 function render() {
   drawChart();
+  renderLog();
   const latest = rows.at(-1);
   fingerprint(latest);
   $("#baseline").disabled = !latest && !baseline;
