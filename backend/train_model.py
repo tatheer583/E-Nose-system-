@@ -1,89 +1,45 @@
-import pandas as pd
-import numpy as np
-from sklearn.ensemble import RandomForestClassifier
+"""Evaluate a repeatable split of the same data used by the service."""
+
+import argparse
+from collections import Counter
+import json
 import os
 
-# Generate synthetic data for the E-Nose
-def generate_data(n_samples=200):
-    data = []
-    # Clean Air
-    for _ in range(n_samples):
-        data.append([
-            np.random.uniform(10, 50),  # MQ-2
-            np.random.uniform(5, 30),   # MQ-3
-            np.random.uniform(10, 40),  # MQ-5
-            np.random.uniform(5, 20),   # MQ-7
-            np.random.uniform(20, 100), # MQ-135
-            0 # Clean
-        ])
-    
-    # Smoke
-    for _ in range(n_samples):
-        data.append([
-            np.random.uniform(300, 800), # MQ-2 high
-            np.random.uniform(10, 50),
-            np.random.uniform(50, 200),
-            np.random.uniform(50, 200),
-            np.random.uniform(400, 900), # MQ-135 high
-            1 # Smoke
-        ])
+from sklearn.metrics import classification_report, confusion_matrix
+from sklearn.model_selection import train_test_split
 
-    # Gas Leak
-    for _ in range(n_samples):
-        data.append([
-            np.random.uniform(200, 600),
-            np.random.uniform(10, 40),
-            np.random.uniform(400, 900), # MQ-5 high
-            np.random.uniform(20, 100),
-            np.random.uniform(100, 400),
-            2 # Gas Leak
-        ])
+from dataset import load_rows
+from ml_core import features, fit
 
-    # Alcohol
-    for _ in range(n_samples):
-        data.append([
-            np.random.uniform(20, 100),
-            np.random.uniform(400, 900), # MQ-3 high
-            np.random.uniform(20, 100),
-            np.random.uniform(10, 50),
-            np.random.uniform(100, 300),
-            3 # Alcohol
-        ])
 
-    # Polluted Air
-    for _ in range(n_samples):
-        data.append([
-            np.random.uniform(100, 300),
-            np.random.uniform(50, 150),
-            np.random.uniform(100, 300),
-            np.random.uniform(200, 600), # MQ-7 high
-            np.random.uniform(500, 900), # MQ-135 high
-            4 # Polluted
-        ])
+def evaluate(rows):
+    labels = [label for _, label in rows]
+    counts = Counter(labels)
+    if min(counts.values()) < 2:
+        raise ValueError("Evaluation needs at least two samples per label")
+    train, test = train_test_split(
+        rows, test_size=max(len(counts), round(len(rows) * 0.2)), stratify=labels, random_state=42
+    )
+    classifier = fit(train)
+    expected = [label for _, label in test]
+    predicted = classifier.predict([features(data) for data, _ in test])
+    order = sorted(counts)
+    return {
+        "train_size": len(train),
+        "test_size": len(test),
+        "labels": order,
+        "matrix": confusion_matrix(expected, predicted, labels=order).tolist(),
+        "report": classification_report(expected, predicted, labels=order, output_dict=True, zero_division=0),
+    }
 
-    df = pd.DataFrame(data, columns=['mq2', 'mq3', 'mq5', 'mq7', 'mq135', 'label'])
-    return df
-
-def train_and_save():
-    print("Generating synthetic data...")
-    df = generate_data()
-    X = df.drop('label', axis=1)
-    y = df['label']
-
-    print("Training Random Forest model...")
-    model = RandomForestClassifier(n_estimators=100, random_state=42)
-    model.fit(X, y)
-
-    current_dir = os.path.dirname(os.path.abspath(__file__))
-    model_path = os.path.join(current_dir, '..', 'models', 'trained_ai_model.pkl')
-    os.makedirs(os.path.dirname(model_path), exist_ok=True)
-    
-    # We need to install joblib or use pickle. joblib is better for sklearn models.
-    import pickle
-    with open(model_path, 'wb') as f:
-        pickle.dump(model, f)
-    
-    print(f"Model saved to {model_path}")
 
 if __name__ == "__main__":
-    train_and_save()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--csv", default=os.getenv("ENOSE_DATASET"), help="Labeled readings")
+    args = parser.parse_args()
+    try:
+        result = evaluate(load_rows(args.csv))
+    except (OSError, ValueError) as exc:
+        parser.error(str(exc))
+    result["source"] = "csv" if args.csv else "synthetic"
+    print(json.dumps(result, indent=2))
