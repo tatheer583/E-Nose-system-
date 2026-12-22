@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='10' fill='%23105848'/%3E%3Cpath d='M7 18h4l3-8 5 16 4-13 2 5h4' fill='none' stroke='%23bdffaf' stroke-width='2.4'/%3E%3C/svg%3E">
   <title>E-Nose · Sensor lab</title>
   <link rel="stylesheet" href="style.css">
   <script defer src="demo.js"></script>
@@ -46,7 +47,7 @@
       <article id="signature">
         <h2>Model prediction</h2>
         <strong id="label">Waiting</strong>
-        <p id="score"></p>
+        <p id="score" title="Mean class probability across trees. This is not a calibrated probability of danger."></p>
         <div id="fingerprint"></div>
         <div class="bar"><span id="model"></span><span id="clock"></span></div>
       </article>

@@ -190,8 +190,8 @@ async function refresh() {
   const demo = source.value === "demo";
   const limit = Number($("#window").value);
   $("#playback").hidden = !demo;
-  $("#context").textContent = demo ? "Synthetic demo · No hardware connected to this view" : "Live inputs · Polling every 2 seconds";
-  $("#message").hidden = true;
+  $("#context").textContent = demo ? "Demo recording · Synthetic data · Raw ADC counts" : "Live inputs · Polling every 2 seconds";
+  if (demo) $("#message").hidden = true;
   try {
     if (demo) {
       rows = demoRows.slice(Math.max(0, cursor - limit), cursor);
@@ -209,9 +209,11 @@ async function refresh() {
       const data = await response.json();
       if (version !== generation) return;
       rows = data.reverse();
+      if (rows.length) $("#context").textContent = "Latest source · " + rows.at(-1).source + " · Raw ADC counts · Refreshes every 2 s";
       const age = rows.length ? Date.now() - Date.parse(rows.at(-1).time_utc) : 0;
       const stale = age > 15000 || age < -15000 || !Number.isFinite(age);
       status(stale ? "Stale" : rows.length ? "Live" : "Waiting", stale);
+      $("#message").hidden = rows.length > 0 && !stale;
       if (!rows.length || stale) {
         $("#message").textContent = stale ? "Last recorded readings only. Check the sender and system clocks." :
           "No readings yet. Select Demo recording above or connect a sender.";
