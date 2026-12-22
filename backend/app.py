@@ -8,7 +8,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from alerts import AlertManager
 from config import settings
 from ml_core import MLCore
-from models import SensorLog, db
+from models import SampleDetail, SensorLog, db
 from telemetry import readings
 
 
@@ -32,8 +32,12 @@ def create_app(overrides=None):
             values = readings(request.get_json(silent=True))
         except ValueError as exc:
             return jsonify(error=str(exc)), 400
-        prediction = model.predict(values)
-        row = SensorLog(**values, prediction=prediction)
+        source = request.json.get("source", "api")
+        if source not in ("api", "serial", "simulator", "replay"):
+            return jsonify(error="Unsupported source"), 400
+        prediction, score = model.classify(values)
+        row = SensorLog(**values, prediction=prediction,
+                        detail=SampleDetail(source=source, model=model.source, score=score))
         try:
             db.session.add(row)
             db.session.commit()
@@ -41,8 +45,9 @@ def create_app(overrides=None):
             db.session.rollback()
             app.logger.exception("Could not save reading")
             return jsonify(error="Could not save reading"), 503
-        events.check_and_notify(prediction, values)
-        return jsonify(status="success", prediction=prediction), 201
+        if source in ("api", "serial"):
+            events.check_and_notify(prediction, values)
+        return jsonify(status="success", **row.to_dict()), 201
 
     @app.get("/current-status")
     def current():
